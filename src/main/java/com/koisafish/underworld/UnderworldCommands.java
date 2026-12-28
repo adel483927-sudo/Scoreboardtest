@@ -8,7 +8,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -21,7 +21,7 @@ import java.util.Set;
 public class UnderworldCommands implements ModInitializer {
     private static final ResourceKey<Level> UNDERWORLD =
             ResourceKey.create(Registries.DIMENSION,
-                    ResourceLocation.fromNamespaceAndPath("underworld", "the_underworld"));
+                    Identifier.fromNamespaceAndPath("underworld", "the_underworld"));
 
     @Override
     public void onInitialize() {
@@ -112,7 +112,8 @@ public class UnderworldCommands implements ModInitializer {
                 found.getZ() + 0.5,
                 Set.of(),
                 player.getYRot(),
-                player.getXRot()
+                player.getXRot(),
+                true
         );
 
         source.sendSuccess(() -> net.minecraft.network.chat.Component.literal(
