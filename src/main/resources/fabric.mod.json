@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "koisafish_underworld_commands",
+  "version": "${version}",
+  "name": "Koisafish Underworld Commands",
+  "description": "Adds /underworld tp destinations for the Koisafish Underworld dimension.",
+  "authors": ["OpenAI"],
+  "license": "All-Rights-Reserved",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["com.koisafish.underworld.UnderworldCommands"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "fabric-api": "*",
+    "minecraft": "26.3",
+    "koisafish_underworld": "*"
+  }
+}
