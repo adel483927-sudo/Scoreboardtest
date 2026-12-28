@@ -90,12 +90,12 @@ public class UnderworldCommands implements ModInitializer {
 
         BlockPos searchOrigin = player.blockPosition();
         BlockPos found = targetWorld.findNearestMapStructure(
-                structureTag, searchOrigin, 1000, false
+                structureTag, searchOrigin, 256, false
         );
 
         if (found == null) {
             source.sendFailure(net.minecraft.network.chat.Component.literal(
-                    "No generated " + place + " found within 1000 chunks."
+                    "No generated " + place + " found within 256 chunks."
             ));
             return 0;
         }
