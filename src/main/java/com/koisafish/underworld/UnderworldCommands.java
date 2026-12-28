@@ -3,6 +3,7 @@ package com.koisafish.underworld;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -23,19 +24,21 @@ public class UnderworldCommands implements ModInitializer {
             ResourceKey.create(Registries.DIMENSION,
                     Identifier.fromNamespaceAndPath("underworld", "the_underworld"));
 
+    private static final String[] PLACES = {
+            "castle", "watchtower", "stables", "bridge_shrine",
+            "ruins", "crystals", "forest"
+    };
+
     @Override
     public void onInitialize() {
+        registerVoidFallTransfer();
+
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(Commands.literal("underworld")
                         .then(Commands.literal("tp")
                                 .then(Commands.argument("place", StringArgumentType.word())
                                         .suggests((context, builder) -> {
-                                            for (String name : new String[]{
-                                                    "castle", "watchtower", "stables",
-                                                    "bridge_shrine", "ruins", "crystals", "forest"
-                                            }) {
-                                                builder.suggest(name);
-                                            }
+                                            for (String name : PLACES) builder.suggest(name);
                                             return builder.buildFuture();
                                         })
                                         .executes(context -> teleportToPlace(
@@ -54,13 +57,53 @@ public class UnderworldCommands implements ModInitializer {
         );
     }
 
+    /*
+     * Falling below the Overworld's build limit transfers the player to the
+     * same X/Z in the Underworld, above its terrain, so the player continues
+     * falling after the dimension transfer. A true zero-loading-screen
+     * transition is not possible for a separate vanilla dimension.
+     */
+    private static void registerVoidFallTransfer() {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            ServerLevel overworld = server.getLevel(Level.OVERWORLD);
+            ServerLevel underworld = server.getLevel(UNDERWORLD);
+            if (overworld == null || underworld == null) return;
+
+            for (ServerPlayer player : overworld.players()) {
+                if (player.getY() >= overworld.getMinY() - 4) continue;
+
+                int x = player.blockPosition().getX();
+                int z = player.blockPosition().getZ();
+                int groundY = underworld.getHeight(
+                        Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z
+                );
+
+                player.teleportTo(
+                        underworld,
+                        x + 0.5,
+                        groundY + 24.0,
+                        z + 0.5,
+                        Set.of(),
+                        player.getYRot(),
+                        player.getXRot(),
+                        true
+                );
+                player.fallDistance = 0.0F;
+                player.setDeltaMovement(0.0, -0.25, 0.0);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "The void opens beneath you..."
+                ));
+            }
+        });
+    }
+
     private static int teleportToPlace(CommandSourceStack source, String place)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel targetWorld = source.getServer().getLevel(UNDERWORLD);
         if (targetWorld == null) {
             source.sendFailure(net.minecraft.network.chat.Component.literal(
-                    "Underworld dimension is not loaded. Check the Underworld mod and datapack."
+                    "Underworld dimension is not loaded. Check the Underworld datapack."
             ));
             return 0;
         }
