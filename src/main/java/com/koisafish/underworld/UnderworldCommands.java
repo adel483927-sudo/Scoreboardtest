@@ -85,7 +85,7 @@ public class UnderworldCommands implements ModInitializer {
 
         TagKey<Structure> structureTag = TagKey.create(
                 Registries.STRUCTURE,
-                ResourceLocation.fromNamespaceAndPath("underworld", tagId)
+                Identifier.fromNamespaceAndPath("underworld", tagId)
         );
 
         BlockPos searchOrigin = player.blockPosition();
