@@ -58,19 +58,19 @@ public class UnderworldCommands implements ModInitializer {
     }
 
     /*
-     * Falling below the Overworld's build limit transfers the player to the
+     * Falling below the Nether's build limit transfers the player to the
      * same X/Z in the Underworld, above its terrain, so the player continues
      * falling after the dimension transfer. A true zero-loading-screen
      * transition is not possible for a separate vanilla dimension.
      */
     private static void registerVoidFallTransfer() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            ServerLevel overworld = server.getLevel(Level.OVERWORLD);
+            ServerLevel nether = server.getLevel(Level.NETHER);
             ServerLevel underworld = server.getLevel(UNDERWORLD);
-            if (overworld == null || underworld == null) return;
+            if (nether == null || underworld == null) return;
 
-            for (ServerPlayer player : overworld.players()) {
-                if (player.getY() >= overworld.getMinY() - 4) continue;
+            for (ServerPlayer player : nether.players()) {
+                if (player.getY() >= nether.getMinY() - 4) continue;
 
                 int x = player.blockPosition().getX();
                 int z = player.blockPosition().getZ();
