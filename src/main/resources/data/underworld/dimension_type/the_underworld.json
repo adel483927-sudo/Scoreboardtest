@@ -2,7 +2,7 @@
   "has_fixed_time": false,
   "has_skylight": false,
   "has_ceiling": false,
-  "coordinate_scale": 8.0,
+  "coordinate_scale": 8,
   "ambient_light": 0.45,
   "logical_height": 396,
   "infiniburn": "#minecraft:infiniburn_nether",
