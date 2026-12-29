@@ -1,31 +1,30 @@
-# Koisafish Underworld Commands (Minecraft 26.3)
+# Koisafish Underworld (Minecraft 26.3)
 
-A server-side Fabric addon for the existing Koisafish Underworld dimension mod. Falling below the Nether's build limit transfers players into the Underworld at the same X/Z, above its terrain, and resumes their fall. Players are automatically switched to Adventure mode inside the Underworld, preventing ordinary block placement and breaking. Their previous game mode is restored when they leave.
+This repository contains the server-side Fabric addon and is being migrated toward a single-JAR Underworld package.
 
-## Commands
+## Current addon mechanics
 
-- `/underworld help`
-- `/underworld tp castle`
-- `/underworld tp watchtower`
-- `/underworld tp stables`
-- `/underworld tp bridge_shrine`
-- `/underworld tp ruins`
-- `/underworld tp crystals`
-- `/underworld tp forest`
+- Nether-bottom fall transfer into `underworld:the_underworld`
+- Adventure mode while inside the Underworld, with previous mode restoration
+- `/underworld help` and `/underworld tp <place>`
+- Optional Carpet-based forest memorial fake players
 
-The command searches the Underworld dimension for the nearest generated structure matching the selected structure tag. It does not use hard-coded coordinates.
-
-## Dependencies
+## Build target
 
 - Minecraft 26.3
-- Fabric Loader 0.18.4 or newer
+- Java 25
+- Fabric Loader 0.18.4+
 - Fabric API 0.170.0+26.3
-- The existing Koisafish Underworld mod, which registers the `underworld:the_underworld` dimension and structure IDs
+- Gradle 9.x
 
-This repository builds only the server-side addon. It does not redistribute the original Underworld assets. The actual F3 coordinate display cannot be changed by a server-only mod; that requires client-side code, so this addon does not fake it with actionbar messages.
+The JAR is server-side. A server-only mod cannot alter the client's actual F3 coordinate display.
 
-## Build
+## Bundle integration status
 
-GitHub Actions runs `gradle build` using Java 25. The JAR is uploaded as a workflow artifact when the build succeeds.
+The required dimension-type JSON and pack metadata have now been added to the mod resources. The full Koisafish Underworld v13 resource set is **not yet fully present in this GitHub repository**. The source archive includes additional dimension, biome, worldgen, structure, function, and loot resources, including binary structure templates. Until every required resource is integrated and the Minecraft 26.3 server successfully loads the dimension, this repository must not be treated as a completed standalone replacement for the original datapack/mod.
 
-Do not install an artifact on a live server until the build succeeds and it has been tested on a backup copy of the world.
+Carpet is optional for the main addon and required only for the fake-player memorial feature.
+
+## Testing
+
+GitHub Actions builds the JAR on pushes using Java 25. A successful compile is not the same as a successful in-game test. Test on a backup world before installing on the live server.
