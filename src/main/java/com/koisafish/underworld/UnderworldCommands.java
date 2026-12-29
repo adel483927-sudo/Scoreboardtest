@@ -124,13 +124,13 @@ public class UnderworldCommands implements ModInitializer {
      */
     private static void enforceUnderworldAdventureRules(net.minecraft.server.MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            boolean inside = player.serverLevel().dimension().equals(UNDERWORLD);
+            boolean inside = player.level().dimension().equals(UNDERWORLD);
 
             if (inside) {
-                boolean hasReturnMode = player.getTags().stream()
+                boolean hasReturnMode = player.getScoreboardTags().stream()
                         .anyMatch(tag -> tag.startsWith(RETURN_MODE_TAG_PREFIX));
                 if (!hasReturnMode) {
-                    player.addTag(RETURN_MODE_TAG_PREFIX + player.gameMode().name());
+                    player.addScoreboardTag(RETURN_MODE_TAG_PREFIX + player.gameMode().name());
                 }
 
                 if (player.gameMode() != GameType.ADVENTURE) {
@@ -141,7 +141,7 @@ public class UnderworldCommands implements ModInitializer {
                     if (!tag.startsWith(RETURN_MODE_TAG_PREFIX)) continue;
 
                     String savedMode = tag.substring(RETURN_MODE_TAG_PREFIX.length());
-                    player.removeTag(tag);
+                    player.removeScoreboardTag(tag);
                     try {
                         GameType previousMode = GameType.valueOf(savedMode);
                         if (player.gameMode() != previousMode) {
@@ -149,7 +149,7 @@ public class UnderworldCommands implements ModInitializer {
                         }
                     } catch (IllegalArgumentException ignored) {
                         System.err.println("[Koisafish Underworld] Could not restore game mode '" + savedMode
-                                + "' for " + player.getGameProfile().getName());
+                                + "' for " + player.getName().getString());
                     }
                     break;
                 }
