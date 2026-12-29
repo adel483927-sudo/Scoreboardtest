@@ -29,12 +29,24 @@
         "block_search_extent": 12,
         "offset": 3,
         "sound": "minecraft:ambient.cave",
-        "tick_delay": 4200
+        "tick_delay": 4800
       },
       "additions": [
         {
           "sound": "minecraft:entity.warden.heartbeat",
-          "tick_chance": 0.00008
+          "tick_chance": 0.00004
+        },
+        {
+          "sound": "minecraft:entity.warden.ambient",
+          "tick_chance": 0.000012
+        },
+        {
+          "sound": "minecraft:entity.phantom.ambient",
+          "tick_chance": 0.00002
+        },
+        {
+          "sound": "minecraft:entity.ghast.ambient",
+          "tick_chance": 0.000008
         }
       ]
     }
