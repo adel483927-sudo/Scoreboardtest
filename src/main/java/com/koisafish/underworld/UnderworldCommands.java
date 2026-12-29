@@ -65,7 +65,7 @@ public class UnderworldCommands implements ModInitializer {
      */
     private static void registerVoidFallTransfer() {
         ServerTickEvents.START_WORLD_TICK.register(nether -> {
-            if (nether.dimension() != Level.NETHER) return;
+            if (!nether.dimension().equals(Level.NETHER)) return;
             ServerLevel underworld = nether.getServer().getLevel(UNDERWORLD);
             if (underworld == null) return;
 
