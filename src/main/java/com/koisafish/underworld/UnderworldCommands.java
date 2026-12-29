@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.Vec3;
@@ -27,7 +28,7 @@ public class UnderworldCommands implements ModInitializer {
             ResourceKey.create(Registries.DIMENSION,
                     Identifier.fromNamespaceAndPath("underworld", "the_underworld"));
 
-    private static int coordinateOverlayTicks = 0;
+    private static final String RETURN_MODE_TAG_PREFIX = "koisafish_underworld:return_mode:";
 
     private static final String[] MEMORIAL_PLAYERS = {
             "Jaden_MAN", "Wifies", "Rejoicin", "Kuzerane",
@@ -78,18 +79,7 @@ public class UnderworldCommands implements ModInitializer {
      */
     private static void registerVoidFallTransfer() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            ServerLevel underworldForHud = server.getLevel(UNDERWORLD);
-            if (underworldForHud != null && (++coordinateOverlayTicks % 2 == 0)) {
-                for (ServerPlayer player : underworldForHud.players()) {
-                    String coordinates = String.format("XYZ: %.1f / %.1f / %.1f",
-                            player.getX(), player.getY(), player.getZ());
-                    player.displayClientMessage(
-                            net.minecraft.network.chat.Component.literal(coordinates)
-                                    .withStyle(style -> style.withObfuscated(true)),
-                            true
-                    );
-                }
-            }
+            enforceUnderworldAdventureRules(server);
 
             ServerLevel nether = server.getLevel(Level.NETHER);
             if (nether == null) return;
@@ -124,6 +114,47 @@ public class UnderworldCommands implements ModInitializer {
                 ));
             }
         });
+    }
+
+    /*
+     * The actual Underworld prevents ordinary block placement and breaking.
+     * Adventure mode enforces that server-side without a client mod. Preserve
+     * each player's original game mode in a persistent scoreboard tag so it
+     * can be restored when they leave the dimension.
+     */
+    private static void enforceUnderworldAdventureRules(net.minecraft.server.MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            boolean inside = player.serverLevel().dimension().equals(UNDERWORLD);
+
+            if (inside) {
+                boolean hasReturnMode = player.getTags().stream()
+                        .anyMatch(tag -> tag.startsWith(RETURN_MODE_TAG_PREFIX));
+                if (!hasReturnMode) {
+                    player.addTag(RETURN_MODE_TAG_PREFIX + player.gameMode().name());
+                }
+
+                if (player.gameMode() != GameType.ADVENTURE) {
+                    player.setGameMode(GameType.ADVENTURE);
+                }
+            } else {
+                for (String tag : player.getTags()) {
+                    if (!tag.startsWith(RETURN_MODE_TAG_PREFIX)) continue;
+
+                    String savedMode = tag.substring(RETURN_MODE_TAG_PREFIX.length());
+                    player.removeTag(tag);
+                    try {
+                        GameType previousMode = GameType.valueOf(savedMode);
+                        if (player.gameMode() != previousMode) {
+                            player.setGameMode(previousMode);
+                        }
+                    } catch (IllegalArgumentException ignored) {
+                        System.err.println("[Koisafish Underworld] Could not restore game mode '" + savedMode
+                                + "' for " + player.getGameProfile().getName());
+                    }
+                    break;
+                }
+            }
+        }
     }
 
     private static void spawnForestMemorials(net.minecraft.server.MinecraftServer server) {
