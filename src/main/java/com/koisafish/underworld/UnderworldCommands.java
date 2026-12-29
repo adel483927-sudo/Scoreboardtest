@@ -78,10 +78,12 @@ public class UnderworldCommands implements ModInitializer {
                         Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z
                 );
 
+                // A long drop makes the landing lethal unless the player has a Totem of Undying.
+                double dropY = Math.min(groundY + 128.0, underworld.getMaxY() - 2.0);
                 player.teleportTo(
                         underworld,
                         x + 0.5,
-                        groundY + 24.0,
+                        dropY,
                         z + 0.5,
                         Set.of(),
                         player.getYRot(),
