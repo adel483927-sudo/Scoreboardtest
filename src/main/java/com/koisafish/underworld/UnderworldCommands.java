@@ -22,13 +22,16 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public class UnderworldCommands implements ModInitializer {
     private static final ResourceKey<Level> UNDERWORLD =
             ResourceKey.create(Registries.DIMENSION,
                     Identifier.fromNamespaceAndPath("underworld", "the_underworld"));
 
-    private static final String RETURN_MODE_TAG_PREFIX = "koisafish_underworld:return_mode:";
+    private static final Map<UUID, GameType> RETURN_MODES = new HashMap<>();
 
     private static final String[] MEMORIAL_PLAYERS = {
             "Jaden_MAN", "Wifies", "Rejoicin", "Kuzerane",
@@ -124,34 +127,18 @@ public class UnderworldCommands implements ModInitializer {
      */
     private static void enforceUnderworldAdventureRules(net.minecraft.server.MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            UUID playerId = player.getUUID();
             boolean inside = player.level().dimension().equals(UNDERWORLD);
 
             if (inside) {
-                boolean hasReturnMode = player.getScoreboardTags().stream()
-                        .anyMatch(tag -> tag.startsWith(RETURN_MODE_TAG_PREFIX));
-                if (!hasReturnMode) {
-                    player.addScoreboardTag(RETURN_MODE_TAG_PREFIX + player.gameMode().name());
-                }
-
+                RETURN_MODES.putIfAbsent(playerId, player.gameMode());
                 if (player.gameMode() != GameType.ADVENTURE) {
                     player.setGameMode(GameType.ADVENTURE);
                 }
             } else {
-                for (String tag : player.getScoreboardTags()) {
-                    if (!tag.startsWith(RETURN_MODE_TAG_PREFIX)) continue;
-
-                    String savedMode = tag.substring(RETURN_MODE_TAG_PREFIX.length());
-                    player.removeScoreboardTag(tag);
-                    try {
-                        GameType previousMode = GameType.valueOf(savedMode);
-                        if (player.gameMode() != previousMode) {
-                            player.setGameMode(previousMode);
-                        }
-                    } catch (IllegalArgumentException ignored) {
-                        System.err.println("[Koisafish Underworld] Could not restore game mode '" + savedMode
-                                + "' for " + player.getName().getString());
-                    }
-                    break;
+                GameType previousMode = RETURN_MODES.remove(playerId);
+                if (previousMode != null && player.gameMode() != previousMode) {
+                    player.setGameMode(previousMode);
                 }
             }
         }
