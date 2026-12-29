@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -150,7 +151,7 @@ public class UnderworldCommands implements ModInitializer {
             CommandSourceStack source = server.createCommandSourceStack()
                     .withLevel(underworld)
                     .withPosition(spawnPosition)
-                    .withPermission(4);
+                    .withPermission(LevelBasedPermissionSet.OWNER);
 
             // Carpet fake players are created by its own command, in survival, at the forest.
             server.getCommands().performPrefixedCommand(
