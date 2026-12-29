@@ -3,6 +3,7 @@ package com.koisafish.underworld;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSourceStack;
@@ -16,6 +17,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
 
@@ -23,6 +25,13 @@ public class UnderworldCommands implements ModInitializer {
     private static final ResourceKey<Level> UNDERWORLD =
             ResourceKey.create(Registries.DIMENSION,
                     Identifier.fromNamespaceAndPath("underworld", "the_underworld"));
+
+    private static final String[] MEMORIAL_PLAYERS = {
+            "Jaden_MAN", "Wifies", "Rejoicin", "Kuzerane",
+            "LuigiToan", "PestoPasta2009", "DeanTheBean9",
+            "iMajesticRose", "Nufuli", "Spepticle", "Deputy_Ace",
+            "Leowook", "Raxby"
+    };
 
     private static final String[] PLACES = {
             "castle", "watchtower", "stables", "bridge_shrine",
@@ -32,6 +41,7 @@ public class UnderworldCommands implements ModInitializer {
     @Override
     public void onInitialize() {
         registerVoidFallTransfer();
+        ServerLifecycleEvents.SERVER_STARTED.register(UnderworldCommands::spawnForestMemorials);
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(Commands.literal("underworld")
@@ -64,9 +74,10 @@ public class UnderworldCommands implements ModInitializer {
      * transition is not possible for a separate vanilla dimension.
      */
     private static void registerVoidFallTransfer() {
-        ServerTickEvents.START_WORLD_TICK.register(nether -> {
-            if (!nether.dimension().equals(Level.NETHER)) return;
-            ServerLevel underworld = nether.getServer().getLevel(UNDERWORLD);
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            ServerLevel nether = server.getLevel(Level.NETHER);
+            if (nether == null) return;
+            ServerLevel underworld = server.getLevel(UNDERWORLD);
             if (underworld == null) return;
 
             for (ServerPlayer player : nether.players()) {
@@ -97,6 +108,54 @@ public class UnderworldCommands implements ModInitializer {
                 ));
             }
         });
+    }
+
+    private static void spawnForestMemorials(net.minecraft.server.MinecraftServer server) {
+        ServerLevel underworld = server.getLevel(UNDERWORLD);
+        if (underworld == null) return;
+
+        // Carpet supplies the /player command and its fake-player implementation.
+        if (server.getCommands().getDispatcher().getRoot().getChild("player") == null) {
+            System.err.println("[Koisafish Underworld] Carpet's /player command is unavailable; memorials were not spawned.");
+            return;
+        }
+
+        TagKey<Structure> forestTag = TagKey.create(
+                Registries.STRUCTURE,
+                Identifier.fromNamespaceAndPath("underworld", "the_forest")
+        );
+        BlockPos origin = underworld.getSharedSpawnPos();
+        BlockPos forest = underworld.findNearestMapStructure(forestTag, origin, 256, false);
+        if (forest == null) {
+            System.err.println("[Koisafish Underworld] No generated underworld:the_forest structure found within 256 chunks of the Underworld spawn.");
+            return;
+        }
+
+        int[][] offsets = {
+                {-3, -3}, {0, -3}, {3, -3}, {-3, 0}, {0, 0},
+                {3, 0}, {-3, 3}, {0, 3}, {3, 3}, {-6, 0},
+                {6, 0}, {0, 6}, {0, -6}
+        };
+
+        for (int i = 0; i < MEMORIAL_PLAYERS.length; i++) {
+            String name = MEMORIAL_PLAYERS[i];
+            if (server.getPlayerList().getPlayerByName(name) != null) continue;
+
+            int x = forest.getX() + offsets[i][0];
+            int z = forest.getZ() + offsets[i][1];
+            int y = underworld.getHeight(
+                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z
+            );
+            Vec3 spawnPosition = new Vec3(x + 0.5, y, z + 0.5);
+            CommandSourceStack source = server.createCommandSourceStack()
+                    .withLevel(underworld)
+                    .withPosition(spawnPosition);
+
+            // Carpet fake players are created by its own command, in survival, at the forest.
+            server.getCommands().performPrefixedCommand(
+                    source, "player " + name + " spawn in survival"
+            );
+        }
     }
 
     private static int teleportToPlace(CommandSourceStack source, String place)
