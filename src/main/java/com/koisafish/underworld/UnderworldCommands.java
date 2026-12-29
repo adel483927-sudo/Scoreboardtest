@@ -70,7 +70,7 @@ public class UnderworldCommands implements ModInitializer {
             if (nether == null || underworld == null) return;
 
             for (ServerPlayer player : nether.players()) {
-                if (player.getY() >= nether.getMinY() - 4) continue;
+                if (player.getY() >= nether.getMinY() - 1) continue;
 
                 int x = player.blockPosition().getX();
                 int z = player.blockPosition().getZ();
