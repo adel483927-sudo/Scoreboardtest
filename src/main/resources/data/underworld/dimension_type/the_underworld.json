@@ -10,13 +10,33 @@
   "height": 448,
   "monster_spawn_light_level": 7,
   "monster_spawn_block_light_limit": 0,
-  "skybox": "none",
+  "skybox": "overworld",
   "cardinal_light": "nether",
   "attributes": {
     "minecraft:gameplay/bed_rule": {
       "can_sleep": "never",
       "can_set_spawn": "never",
       "destroy_on_use": false
+    },
+    "minecraft:visual/fog_color": "#91AD78",
+    "minecraft:visual/fog_start_distance": 12,
+    "minecraft:visual/fog_end_distance": 48,
+    "minecraft:visual/sky_fog_end_distance": 48,
+    "minecraft:visual/sky_color": "#52734A",
+    "minecraft:visual/ambient_light_color": "#788B65",
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "block_search_extent": 12,
+        "offset": 3,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 4200
+      },
+      "additions": [
+        {
+          "sound": "minecraft:entity.warden.heartbeat",
+          "tick_chance": 0.00008
+        }
+      ]
     }
   },
   "has_ender_dragon_fight": false
