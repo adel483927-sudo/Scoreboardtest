@@ -137,7 +137,7 @@ public class UnderworldCommands implements ModInitializer {
                     player.setGameMode(GameType.ADVENTURE);
                 }
             } else {
-                for (String tag : player.getTags()) {
+                for (String tag : player.getScoreboardTags()) {
                     if (!tag.startsWith(RETURN_MODE_TAG_PREFIX)) continue;
 
                     String savedMode = tag.substring(RETURN_MODE_TAG_PREFIX.length());
