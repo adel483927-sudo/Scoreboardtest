@@ -3,7 +3,7 @@
   "id": "koisafish_underworld_commands",
   "version": "${version}",
   "name": "Koisafish Underworld Commands",
-  "description": "Adds Underworld destination commands and an Overworld void-fall transfer for the Koisafish Underworld datapack.",
+  "description": "Adds Underworld destination commands and an Nether void-fall transfer for the Koisafish Underworld datapack.",
   "authors": [
     "OpenAI"
   ],
