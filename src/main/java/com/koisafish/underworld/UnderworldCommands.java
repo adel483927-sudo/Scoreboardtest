@@ -27,6 +27,8 @@ public class UnderworldCommands implements ModInitializer {
             ResourceKey.create(Registries.DIMENSION,
                     Identifier.fromNamespaceAndPath("underworld", "the_underworld"));
 
+    private static int coordinateOverlayTicks = 0;
+
     private static final String[] MEMORIAL_PLAYERS = {
             "Jaden_MAN", "Wifies", "Rejoicin", "Kuzerane",
             "LuigiToan", "PestoPasta2009", "DeanTheBean9",
@@ -76,6 +78,19 @@ public class UnderworldCommands implements ModInitializer {
      */
     private static void registerVoidFallTransfer() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            ServerLevel underworldForHud = server.getLevel(UNDERWORLD);
+            if (underworldForHud != null && (++coordinateOverlayTicks % 2 == 0)) {
+                for (ServerPlayer player : underworldForHud.players()) {
+                    String coordinates = String.format("XYZ: %.1f / %.1f / %.1f",
+                            player.getX(), player.getY(), player.getZ());
+                    player.displayClientMessage(
+                            net.minecraft.network.chat.Component.literal(coordinates)
+                                    .withStyle(style -> style.withObfuscated(true)),
+                            true
+                    );
+                }
+            }
+
             ServerLevel nether = server.getLevel(Level.NETHER);
             if (nether == null) return;
             ServerLevel underworld = server.getLevel(UNDERWORLD);
