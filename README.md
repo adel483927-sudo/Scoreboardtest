@@ -1,6 +1,6 @@
 # Koisafish Underworld Commands (Minecraft 26.3)
 
-A server-side Fabric addon for the existing Koisafish Underworld dimension mod. Falling below the Nether's build limit transfers players into the Underworld at the same X/Z, above its terrain, and resumes their fall.
+A server-side Fabric addon for the existing Koisafish Underworld dimension mod. Falling below the Nether's build limit transfers players into the Underworld at the same X/Z, above its terrain, and resumes their fall. Players are automatically switched to Adventure mode inside the Underworld, preventing ordinary block placement and breaking. Their previous game mode is restored when they leave.
 
 ## Commands
 
@@ -22,7 +22,7 @@ The command searches the Underworld dimension for the nearest generated structur
 - Fabric API 0.170.0+26.3
 - The existing Koisafish Underworld mod, which registers the `underworld:the_underworld` dimension and structure IDs
 
-This repository builds only the command addon. It does not redistribute the original Underworld assets.
+This repository builds only the server-side addon. It does not redistribute the original Underworld assets. The actual F3 coordinate display cannot be changed by a server-only mod; that requires client-side code, so this addon does not fake it with actionbar messages.
 
 ## Build
 
