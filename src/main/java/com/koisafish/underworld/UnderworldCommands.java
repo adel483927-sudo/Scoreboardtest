@@ -64,10 +64,10 @@ public class UnderworldCommands implements ModInitializer {
      * transition is not possible for a separate vanilla dimension.
      */
     private static void registerVoidFallTransfer() {
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            ServerLevel nether = server.getLevel(Level.NETHER);
-            ServerLevel underworld = server.getLevel(UNDERWORLD);
-            if (nether == null || underworld == null) return;
+        ServerTickEvents.START_WORLD_TICK.register(nether -> {
+            if (nether.dimension() != Level.NETHER) return;
+            ServerLevel underworld = nether.getServer().getLevel(UNDERWORLD);
+            if (underworld == null) return;
 
             for (ServerPlayer player : nether.players()) {
                 if (player.getY() >= nether.getMinY() - 1) continue;
