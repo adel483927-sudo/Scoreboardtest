@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "koisafish_underworld_commands",
   "version": "${version}",
-  "name": "Koisafish Underworld Commands",
-  "description": "Adds Underworld destination commands, Nether void-fall transfer, and Carpet-based memorial fake players for the Koisafish Underworld datapack.",
+  "name": "Koisafish Underworld",
+  "description": "Server-side Underworld commands and mechanics for Minecraft 26.3; bundled dimension resources are being integrated.",
   "authors": [
     "OpenAI"
   ],
