@@ -3,7 +3,7 @@
   "id": "koisafish_underworld_commands",
   "version": "${version}",
   "name": "Koisafish Underworld Commands",
-  "description": "Adds Underworld destination commands and an Nether void-fall transfer for the Koisafish Underworld datapack.",
+  "description": "Adds Underworld destination commands, Nether void-fall transfer, and Carpet-based memorial fake players for the Koisafish Underworld datapack.",
   "authors": [
     "OpenAI"
   ],
@@ -18,5 +18,8 @@
     "fabricloader": ">=0.18.0",
     "fabric-api": "*",
     "minecraft": "26.3"
+  },
+  "suggests": {
+    "carpet": "*"
   }
 }
