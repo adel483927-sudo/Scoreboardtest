@@ -124,7 +124,7 @@ public class UnderworldCommands implements ModInitializer {
                 Registries.STRUCTURE,
                 Identifier.fromNamespaceAndPath("underworld", "the_forest")
         );
-        BlockPos origin = underworld.getSharedSpawnPos();
+        BlockPos origin = BlockPos.ZERO;
         BlockPos forest = underworld.findNearestMapStructure(forestTag, origin, 256, false);
         if (forest == null) {
             System.err.println("[Koisafish Underworld] No generated underworld:the_forest structure found within 256 chunks of the Underworld spawn.");
@@ -149,7 +149,8 @@ public class UnderworldCommands implements ModInitializer {
             Vec3 spawnPosition = new Vec3(x + 0.5, y, z + 0.5);
             CommandSourceStack source = server.createCommandSourceStack()
                     .withLevel(underworld)
-                    .withPosition(spawnPosition);
+                    .withPosition(spawnPosition)
+                    .withPermission(4);
 
             // Carpet fake players are created by its own command, in survival, at the forest.
             server.getCommands().performPrefixedCommand(
