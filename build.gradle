@@ -2,11 +2,11 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.14-SNAPSHOT'
 }
 
-version = '13.0.2+mc26.3'
+version = '13.0.3+mc26.3'
 group = 'com.koisafish'
 
 base {
-    archivesName = 'koisafish-underworld-command-26.3'
+    archivesName = 'koisafish-underworld-combined-26.3'
 }
 
 repositories {
